@@ -1,0 +1,26 @@
+# Python environments
+.venv/
+venv/
+env/
+myenv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Financial datasets
+/data/raw/
+/data/processed/
+
+# Editor files
+.vscode/
+
+AI_Financial_Research_Risk_Intelligence_Roadmap.pdf
