@@ -1,12 +1,13 @@
+
 from pathlib import Path
-import pymupdf
+from pypdf import PdfReader
 import json
 import csv
 
 
 DOCUMENT_METADATA = {
     "2021ESG.pdf": {
-        "company": "Unknown",
+        "company": "Tongaat Hulett",
         "report_year": 2021,
         "document_type": "ESG Report"
     },
@@ -26,8 +27,8 @@ DOCUMENT_METADATA = {
         "document_type": "ESG Appendix"
     },
     "ESG-spreads.pdf": {
-        "company": "Unknown",
-        "report_year": None,
+        "company": "Impala Platinum Holdings Limited",
+        "report_year": 2023,
         "document_type": "ESG Report"
     },
     "picknpay-esg-report-spreads-2023.pdf": {
@@ -41,6 +42,7 @@ DOCUMENT_METADATA = {
         "document_type": "Sustainability Report"
     }
 }
+
 # Project root directory
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -61,17 +63,19 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 JSONL_PATH = OUTPUT_DIR / "pages.jsonl"
 REPORT_PATH = OUTPUT_DIR / "page_quality_report.csv"
 
+
 def classify_page(text, image_count):
     character_count = len(text.strip())
 
     if character_count >= 100:
         return "text_extracted"
 
-    elif image_count > 0:
+    elif image_count is None or image_count > 0:
         return "low_text_image_review"
 
     else:
         return "low_text_no_image_review"
+
 
 def ingest_pdfs():
     pdf_files = sorted(PDF_DIR.glob("*.pdf"))
@@ -84,45 +88,48 @@ def ingest_pdfs():
 
     for pdf_path in pdf_files:
         print(f"Processing: {pdf_path.name}")
+
         metadata = DOCUMENT_METADATA.get(
-        pdf_path.name,
-        {
-            "company": "Unknown",
-            "report_year": None,
-            "document_type": "Unknown"
-        }
+            pdf_path.name,
+            {
+                "company": "Unknown",
+                "report_year": None,
+                "document_type": "Unknown"
+            }
         )
 
-        with pymupdf.open(pdf_path) as document:
+        reader = PdfReader(pdf_path)
 
-            for page_index, page in enumerate(document):
+        for page_index, page in enumerate(reader.pages):
+            text = page.extract_text() or ""
 
-                text = page.get_text("text")
-                image_count = len(page.get_images())
-                status = classify_page(text, image_count)
+            # pypdf image count is not currently implemented
+            image_count = None
 
-                record = {
-                    "document_id": pdf_path.stem,
-                    "document_name": pdf_path.name,
-                    "company": metadata["company"],
-                    "report_year": metadata["report_year"],
-                    "document_type": metadata["document_type"],
-                    "pdf_page_number": page_index + 1,
-                    "text": text,
-                    "character_count": len(text.strip()),
-                    "image_count": image_count,
-                    "extraction_status": status
-                }
+            status = classify_page(text, image_count)
 
-                page_records.append(record)
+            record = {
+                "document_id": pdf_path.stem,
+                "document_name": pdf_path.name,
+                "company": metadata["company"],
+                "report_year": metadata["report_year"],
+                "document_type": metadata["document_type"],
+                "pdf_page_number": page_index + 1,
+                "text": text,
+                "character_count": len(text.strip()),
+                "image_count": image_count,
+                "extraction_status": status
+            }
 
-                quality_records.append({
-                    "document_name": pdf_path.name,
-                    "pdf_page_number": page_index + 1,
-                    "character_count": len(text.strip()),
-                    "image_count": image_count,
-                    "extraction_status": status
-                })
+            page_records.append(record)
+
+            quality_records.append({
+                "document_name": pdf_path.name,
+                "pdf_page_number": page_index + 1,
+                "character_count": len(text.strip()),
+                "image_count": image_count,
+                "extraction_status": status
+            })
 
     # Save page-level text as JSONL
     with open(JSONL_PATH, "w", encoding="utf-8") as file:
@@ -163,6 +170,7 @@ def ingest_pdfs():
 
     print(f"\nCorpus saved to: {JSONL_PATH}")
     print(f"Quality report saved to: {REPORT_PATH}")
+
 
 if __name__ == "__main__":
     ingest_pdfs()
