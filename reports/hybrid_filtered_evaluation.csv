@@ -1,0 +1,9 @@
+test_id,query,expected_document,expected_page,relevant_rank,found_at_top5
+Q01,How many Board members did Tongaat Hulett have in 2021?,2021ESG,4,3.0,True
+Q02,What percentage of Board members were female at Tongaat Hulett in 2021?,2021ESG,4,1.0,True
+Q03,What carbon emission information was disclosed by Tongaat Hulett?,2021ESG,8,,False
+Q04,What reporting scope and boundaries were described in Tongaat Hulett's ESG report?,2021ESG,10,1.0,True
+Q05,What was Tongaat Hulett's business model?,2021ESG,14,,False
+Q06,How did Tongaat Hulett describe its approach to sustainability?,2021ESG,20,5.0,True
+Q07,What energy consumption data was disclosed in the Absa ESG data sheet?,2022-Absa-Group-limited-Environmental-Social-and-Governance-Data-sheet,3,2.0,True
+Q08,What carbon emission information was disclosed in the Absa ESG data sheet?,2022-Absa-Group-limited-Environmental-Social-and-Governance-Data-sheet,3,3.0,True

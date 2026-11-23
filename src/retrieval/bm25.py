@@ -1,9 +1,9 @@
-
 import json
 import re
 from pathlib import Path
 
 from rank_bm25 import BM25Okapi
+from src.retrieval.filters import matches_filters
 
 
 class BM25Retriever:
@@ -44,7 +44,7 @@ class BM25Retriever:
 
         return chunks
 
-    def search(self, query, top_k=5):
+    def search(self, query, top_k=5, filters=None):
         query_tokens = self._tokenize(query)
 
         if not query_tokens:
@@ -52,8 +52,14 @@ class BM25Retriever:
 
         scores = self.bm25.get_scores(query_tokens)
 
+        filtered_indices = [
+            index
+            for index, chunk in enumerate(self.chunks)
+            if matches_filters(chunk, filters)
+        ]
+
         ranked_indices = sorted(
-            range(len(scores)),
+            filtered_indices,
             key=lambda i: scores[i],
             reverse=True,
         )[:top_k]
