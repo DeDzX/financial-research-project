@@ -1,3 +1,4 @@
+
 import pandas as pd
 from pathlib import Path
 
@@ -5,6 +6,7 @@ from src.retrieval.bm25 import BM25Retriever
 from src.retrieval.tfidf import TFIDFRetriever
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.expanded_hybrid import ExpandedHybridRetriever
+from src.retrieval.dense import DenseRetriever
 
 
 def evaluate_retriever(name, retriever, test_df, use_metadata_filter=False):
@@ -60,8 +62,8 @@ def evaluate_retriever(name, retriever, test_df, use_metadata_filter=False):
     print(f"\n{'=' * 60}")
     print(f"Evaluation: {name}")
     print(f"{'=' * 60}")
-    print(results_df.to_string(index=False))
-    print(f"\nRecall@5: {recall_at_5:.4f}")
+    print(f"Questions evaluated: {len(results_df)}")
+    print(f"Recall@5: {recall_at_5:.4f}")
     print(f"MRR:      {mrr:.4f}")
 
     return {
@@ -72,33 +74,40 @@ def evaluate_retriever(name, retriever, test_df, use_metadata_filter=False):
     }
 
 
-def main():
-    project_root = Path(__file__).resolve().parents[2]
+def close_retriever(retriever):
+    if retriever is None:
+        return
 
-    test_path = (
-        project_root
-        / "data"
-        / "processed"
-        / "document_corpus"
-        / "retrieval_test_set.csv"
-    )
+    if hasattr(retriever, "client"):
+        retriever.client.close()
 
-    reports_dir = project_root / "reports"
-    reports_dir.mkdir(parents=True, exist_ok=True)
+    elif hasattr(retriever, "retriever"):
+        inner_retriever = retriever.retriever
 
-    test_df = pd.read_csv(test_path)
+        if hasattr(inner_retriever, "dense_retriever"):
+            inner_retriever.dense_retriever.client.close()
 
-    retrievers = {
-        "BM25": BM25Retriever(),
-        "TF-IDF": TFIDFRetriever(),
-        "Hybrid": HybridRetriever(),
-    }
+        elif hasattr(inner_retriever, "client"):
+            inner_retriever.client.close()
 
-    evaluation_results = []
+    elif hasattr(retriever, "dense_retriever"):
+        retriever.dense_retriever.client.close()
 
-    # Evaluate existing unfiltered retrievers
-    for name, retriever in retrievers.items():
 
+def run_evaluation(
+    name,
+    retriever_class,
+    test_df,
+    reports_dir,
+    evaluation_results,
+    filtered=False,
+):
+    retriever = None
+
+    try:
+        retriever = retriever_class()
+
+        # Unfiltered evaluation
         result = evaluate_retriever(
             name,
             retriever,
@@ -114,72 +123,107 @@ def main():
         )
 
         result["details"].to_csv(
-            reports_dir / f"{name.lower().replace('-', '_')}_evaluation.csv",
+            reports_dir
+            / f"{name.lower().replace(' ', '_')}_evaluation.csv",
             index=False,
         )
 
-    # Evaluate Hybrid with metadata filtering
-    filtered_hybrid = evaluate_retriever(
-        "Hybrid (Filtered)",
-        retrievers["Hybrid"],
+        # Oracle-filtered evaluation, if requested
+        if filtered:
+            filtered_result = evaluate_retriever(
+                f"{name} (Filtered)",
+                retriever,
+                test_df,
+                use_metadata_filter=True,
+            )
+
+            evaluation_results.append(
+                {
+                    "retriever": filtered_result["retriever"],
+                    "recall_at_5": filtered_result["recall_at_5"],
+                    "mrr": filtered_result["mrr"],
+                }
+            )
+
+            filtered_filename = (
+                f"{name.lower().replace(' ', '_')}_filtered_evaluation.csv"
+            )
+
+            filtered_result["details"].to_csv(
+                reports_dir / filtered_filename,
+                index=False,
+            )
+
+    finally:
+        close_retriever(retriever)
+
+
+def main():
+    project_root = Path(__file__).resolve().parents[2]
+
+    test_path = (
+        project_root
+        / "data"
+        / "processed"
+        / "document_corpus"
+        / "expanded_retrieval_test_set.csv"
+    )
+
+    reports_dir = project_root / "reports"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+
+    test_df = pd.read_csv(test_path)
+
+    evaluation_results = []
+
+    # Evaluate lexical retrievers
+    run_evaluation(
+        "BM25",
+        BM25Retriever,
         test_df,
-        use_metadata_filter=True,
+        reports_dir,
+        evaluation_results,
     )
 
-    evaluation_results.append(
-        {
-            "retriever": filtered_hybrid["retriever"],
-            "recall_at_5": filtered_hybrid["recall_at_5"],
-            "mrr": filtered_hybrid["mrr"],
-        }
-    )
-
-    filtered_hybrid["details"].to_csv(
-        reports_dir / "hybrid_filtered_evaluation.csv",
-        index=False,
-    )
-
-    # Evaluate Expanded Hybrid with metadata filtering
-    expanded_hybrid = evaluate_retriever(
-        "Expanded Hybrid (Filtered)",
-        ExpandedHybridRetriever(),
+    run_evaluation(
+        "TF-IDF",
+        TFIDFRetriever,
         test_df,
-        use_metadata_filter=True,
+        reports_dir,
+        evaluation_results,
     )
 
-    evaluation_results.append(
-        {
-            "retriever": expanded_hybrid["retriever"],
-            "recall_at_5": expanded_hybrid["recall_at_5"],
-            "mrr": expanded_hybrid["mrr"],
-        }
+    # Evaluate BM25 + Dense Hybrid
+    run_evaluation(
+        "Hybrid",
+        HybridRetriever,
+        test_df,
+        reports_dir,
+        evaluation_results,
+        filtered=True,
     )
 
-    expanded_hybrid["details"].to_csv(
-        reports_dir / "expanded_hybrid_filtered_evaluation.csv",
-        index=False,
-    )
-        # Evaluate Expanded Hybrid without metadata filtering
-    expanded_hybrid_unfiltered = evaluate_retriever(
+    # Evaluate Expanded Hybrid (BM25 + Dense + query expansion)
+    run_evaluation(
         "Expanded Hybrid",
-        ExpandedHybridRetriever(),
+        ExpandedHybridRetriever,
         test_df,
+        reports_dir,
+        evaluation_results,
+        filtered=True,
     )
 
-    evaluation_results.append(
-        {
-            "retriever": expanded_hybrid_unfiltered["retriever"],
-            "recall_at_5": expanded_hybrid_unfiltered["recall_at_5"],
-            "mrr": expanded_hybrid_unfiltered["mrr"],
-        }
+    # Evaluate Dense retrieval
+    run_evaluation(
+        "Dense",
+        DenseRetriever,
+        test_df,
+        reports_dir,
+        evaluation_results,
+        filtered=True,
     )
 
-    expanded_hybrid_unfiltered["details"].to_csv(
-        reports_dir / "expanded_hybrid_evaluation.csv",
-        index=False,
-    )
-
-    # Compare all retrievers
+    # Compare all evaluated retrieval systems
     comparison_df = pd.DataFrame(evaluation_results)
 
     comparison_df = comparison_df.sort_values(

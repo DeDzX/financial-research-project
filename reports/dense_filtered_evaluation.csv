@@ -1,0 +1,61 @@
+test_id,query,expected_document,expected_page,relevant_rank,found_at_top5
+N01,How many female Board members did Tongaat Hulett report in 2021?,2021ESG,4,,False
+N02,What was Tongaat Hulett's Scope 1 emissions in 2021?,2021ESG,8,,False
+N03,What was Tongaat Hulett's energy-efficiency investment in 2021?,2021ESG,9,,False
+N04,What was Clicks Group's total water usage in 2022?,Clicks-Sustainability-Report-2022,20,5.0,True
+N05,How many employees did Clicks Group report in 2022?,Clicks-Sustainability-Report-2022,20,,False
+N06,How much did Clicks invest in training and skills development in 2022?,Clicks-Sustainability-Report-2022,20,,False
+N07,What were Distell's total market-based Scope 1 and Scope 2 emissions in 2022?,DISTELL ESG Appendix 2022,10,,False
+N08,What percentage of Distell's non-hazardous waste was recycled in 2022?,DISTELL ESG Appendix 2022,9,2.0,True
+N09,How much did Distell invest in energy-efficiency projects in 2022?,DISTELL ESG Appendix 2022,9,2.0,True
+N10,What were Implats' Scope 1 emissions in 2023?,ESG-spreads,54,1.0,True
+N11,What were Implats' Scope 2 emissions in 2023?,ESG-spreads,54,1.0,True
+N12,How many permanent employees did Pick n Pay report in FY23?,picknpay-esg-report-spreads-2023,19,3.0,True
+N13,What were Pick n Pay's Scope 3 emissions in FY23?,picknpay-esg-report-spreads-2023,21,1.0,True
+N14,What was Pick n Pay's water usage in FY23?,picknpay-esg-report-spreads-2023,21,1.0,True
+N15,What were Sasol's Scope 1 emissions in FY23?,SASOL Sustainability Report 2023 20-09_0,41,5.0,True
+N16,How many employees did Sasol report at Group level in FY23?,SASOL Sustainability Report 2023 20-09_0,57,,False
+N17,By how much did Distell's market-based Scope 1 and Scope 2 emissions change between 2021 and 2022?,DISTELL ESG Appendix 2022,10,,False
+N18,By what percentage did Implats' Scope 1 emissions decrease between 2022 and 2023?,ESG-spreads,54,1.0,True
+N19,"By how much did Pick n Pay's total Scope 1, Scope 2 and Scope 3 emissions change from FY22 to FY23?",picknpay-esg-report-spreads-2023,21,1.0,True
+N20,By what percentage did Sasol's greenhouse gas emissions intensity increase between FY22 and FY23?,SASOL Sustainability Report 2023 20-09_0,41,2.0,True
+T01,How many female Board members did Tongaat Hulett have in 2021?,2021ESG,4,,False
+T02,What was Tongaat Hulett's approach to sustainability?,2021ESG,20,,False
+T03,How was climate governance addressed at Tongaat Hulett?,2021ESG,21,3.0,True
+T04,What sustainability objectives did Tongaat Hulett outline?,2021ESG,22,5.0,True
+T05,What was Tongaat Hulett's business model and how was capital expenditure discussed?,2021ESG,14,,False
+T06,What sources contributed to Clicks Group's Scope 1 emissions?,Clicks-Sustainability-Report-2022,20,,False
+T07,What waste-management indicators did Clicks Group disclose?,Clicks-Sustainability-Report-2022,20,,False
+T08,What energy sources contributed to Distell's self-generated electricity?,DISTELL ESG Appendix 2022,8,1.0,True
+T09,How did Distell report Scope 2 emissions using different accounting approaches?,DISTELL ESG Appendix 2022,10,,False
+T10,What environmental efficiency investments did Distell disclose?,DISTELL ESG Appendix 2022,9,3.0,True
+T11,What carbon-reduction target did Implats set for 2030?,ESG-spreads,54,1.0,True
+T12,What renewable-energy initiatives did Implats report?,ESG-spreads,54,1.0,True
+T13,Why did Pick n Pay's Scope 1 emissions increase in FY23?,picknpay-esg-report-spreads-2023,21,1.0,True
+T14,What did Pick n Pay disclose about its emissions baseline and offsets?,picknpay-esg-report-spreads-2023,21,2.0,True
+T15,What biodiversity-related commitment did Pick n Pay disclose?,picknpay-esg-report-spreads-2023,22,4.0,True
+T16,What factors contributed to Sasol's increase in Scope 1 emissions in FY23?,SASOL Sustainability Report 2023 20-09_0,41,1.0,True
+T17,What were Sasol's 2030 emissions-reduction commitments?,SASOL Sustainability Report 2023 20-09_0,41,3.0,True
+T18,What was Sasol's long-term climate ambition?,SASOL Sustainability Report 2023 20-09_0,41,,False
+T19,What water-efficiency measures and targets did Sasol report for Sasolburg?,SASOL Sustainability Report 2023 20-09_0,48,,False
+T20,What workforce skills-development programmes and investments did Sasol disclose?,SASOL Sustainability Report 2023 20-09_0,57,4.0,True
+C01,How did Tongaat Hulett's Scope 1 emissions change between 2020 and 2021?,2021ESG,8,,False
+C02,How did Tongaat Hulett's Scope 2 emissions change between 2020 and 2021?,2021ESG,8,,False
+C03,How did Clicks Group's water usage change from 2021 to 2022?,Clicks-Sustainability-Report-2022,20,,False
+C04,How did Clicks Group's female workforce representation change from 2021 to 2022?,Clicks-Sustainability-Report-2022,20,,False
+C05,How did Distell's market-based Scope 1 and Scope 2 emissions change between 2021 and 2022?,DISTELL ESG Appendix 2022,10,,False
+C06,How did Implats' Scope 1 emissions change from 2019 to 2023?,ESG-spreads,54,1.0,True
+C07,How did Implats' Scope 2 emissions change between 2022 and 2023?,ESG-spreads,54,1.0,True
+C08,"How did Pick n Pay's total Scope 1, Scope 2 and Scope 3 emissions change from FY22 to FY23?",picknpay-esg-report-spreads-2023,21,1.0,True
+C09,How did Pick n Pay's water usage change from FY22 to FY23?,picknpay-esg-report-spreads-2023,21,1.0,True
+C10,How did Sasol's Scope 2 emissions change from FY22 to FY23?,SASOL Sustainability Report 2023 20-09_0,41,2.0,True
+C11,How did Implats' combined Scope 1 and Scope 2 emissions change between 2022 and 2023?,ESG-spreads,54,1.0,True
+C12,How did Clicks Group's female Board representation change from 2020 to 2022?,Clicks-Sustainability-Report-2022,20,,False
+C13,How did Clicks Group's employee turnover change between 2020 and 2022?,Clicks-Sustainability-Report-2022,20,,False
+C14,How did Distell's total energy consumption change from 2020 to 2022?,DISTELL ESG Appendix 2022,8,1.0,True
+C15,How did Distell's water consumption change from 2020 to 2022?,DISTELL ESG Appendix 2022,8,1.0,True
+C16,How did Implats' 6E refined production change between 2022 and 2023?,ESG-spreads,54,4.0,True
+C17,How did Pick n Pay's purchased electricity consumption change from FY22 to FY23?,picknpay-esg-report-spreads-2023,21,1.0,True
+C18,How did Pick n Pay's recycling compare with its total waste generation in FY23?,picknpay-esg-report-spreads-2023,22,2.0,True
+C19,How did Sasol's combined Scope 1 and Scope 2 emissions change between FY22 and FY23?,SASOL Sustainability Report 2023 20-09_0,41,3.0,True
+C20,How did Sasol's greenhouse gas emissions intensity change between FY22 and FY23?,SASOL Sustainability Report 2023 20-09_0,41,2.0,True
