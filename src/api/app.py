@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from src.api.quantitative import router as quant_router
 from src.retrieval.reranked_hybrid import RerankedHybridRetriever
 from src.generation.generator import OpenRouterGenerator
 from src.generation.prompt import build_prompt
@@ -228,11 +229,18 @@ async def lifespan(app: FastAPI):
     print("FinSight API shutting down.")
 
 
+# ============================================================
+# FASTAPI APPLICATION
+# ============================================================
+
 app = FastAPI(
     title="FinSight Intelligence API",
-    description="ESG Document Intelligence and Grounded Question Answering",
+    description="ESG Document Intelligence, Grounded Question Answering and Quantitative Analysis",
     lifespan=lifespan,
 )
+
+# Register quantitative endpoints
+app.include_router(quant_router)
 
 
 # ============================================================
