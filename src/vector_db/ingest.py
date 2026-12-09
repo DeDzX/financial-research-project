@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 
 from sentence_transformers import SentenceTransformer
-from qdrant_client import QdrantClient, models
+from qdrant_client import models
+from src.vector_db.local_client import get_local_qdrant_client
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,8 +34,7 @@ def load_embedding_model():
     return model
 
 def connect_qdrant():
-    client = QdrantClient(path=str(QDRANT_PATH))
-    return client
+    return get_local_qdrant_client(QDRANT_PATH)
 
 def ensure_collection(client):
     if not client.collection_exists(COLLECTION_NAME):
@@ -114,26 +114,22 @@ def main():
 
     client = connect_qdrant()
 
-    try:
-        ensure_collection(client)
+    ensure_collection(client)
 
-        embeddings = generate_embeddings(model, chunks)
+    embeddings = generate_embeddings(model, chunks)
 
-        points = build_points(chunks, embeddings)
+    points = build_points(chunks, embeddings)
 
-        print(f"Built {len(points)} Qdrant points.")
+    print(f"Built {len(points)} Qdrant points.")
 
-        insert_points(client, points)
+    insert_points(client, points)
 
-        result = client.count(
-            collection_name=COLLECTION_NAME,
-            exact=True,
-        )
+    result = client.count(
+        collection_name=COLLECTION_NAME,
+        exact=True,
+    )
 
-        print(f"Total points in collection: {result.count}")
-
-    finally:
-        client.close()
+    print(f"Total points in collection: {result.count}")
 
 
 if __name__ == "__main__":

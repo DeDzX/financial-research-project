@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from sentence_transformers import SentenceTransformer
-from qdrant_client import QdrantClient, models
-
+from qdrant_client import models
+from src.vector_db.local_client import get_local_qdrant_client
 
 
 class DenseRetriever:
@@ -17,7 +17,7 @@ class DenseRetriever:
         qdrant_path = project_root / "data" / "vector_db" / "qdrant"
 
         self.model = SentenceTransformer(model_name)
-        self.client = QdrantClient(path=str(qdrant_path))
+        self.client = get_local_qdrant_client(qdrant_path)
 
         if not self.client.collection_exists(self.collection_name):
             raise ValueError(

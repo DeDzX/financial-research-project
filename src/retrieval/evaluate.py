@@ -74,26 +74,6 @@ def evaluate_retriever(name, retriever, test_df, use_metadata_filter=False):
     }
 
 
-def close_retriever(retriever):
-    if retriever is None:
-        return
-
-    if hasattr(retriever, "client"):
-        retriever.client.close()
-
-    elif hasattr(retriever, "retriever"):
-        inner_retriever = retriever.retriever
-
-        if hasattr(inner_retriever, "dense_retriever"):
-            inner_retriever.dense_retriever.client.close()
-
-        elif hasattr(inner_retriever, "client"):
-            inner_retriever.client.close()
-
-    elif hasattr(retriever, "dense_retriever"):
-        retriever.dense_retriever.client.close()
-
-
 def run_evaluation(
     name,
     retriever_class,
@@ -102,60 +82,54 @@ def run_evaluation(
     evaluation_results,
     filtered=False,
 ):
-    retriever = None
+    retriever = retriever_class()
 
-    try:
-        retriever = retriever_class()
+    # Unfiltered evaluation
+    result = evaluate_retriever(
+        name,
+        retriever,
+        test_df,
+    )
 
-        # Unfiltered evaluation
-        result = evaluate_retriever(
-            name,
+    evaluation_results.append(
+        {
+            "retriever": result["retriever"],
+            "recall_at_5": result["recall_at_5"],
+            "mrr": result["mrr"],
+        }
+    )
+
+    result["details"].to_csv(
+        reports_dir
+        / f"{name.lower().replace(' ', '_')}_evaluation.csv",
+        index=False,
+    )
+
+    # Oracle-filtered evaluation, if requested
+    if filtered:
+        filtered_result = evaluate_retriever(
+            f"{name} (Filtered)",
             retriever,
             test_df,
+            use_metadata_filter=True,
         )
 
         evaluation_results.append(
             {
-                "retriever": result["retriever"],
-                "recall_at_5": result["recall_at_5"],
-                "mrr": result["mrr"],
+                "retriever": filtered_result["retriever"],
+                "recall_at_5": filtered_result["recall_at_5"],
+                "mrr": filtered_result["mrr"],
             }
         )
 
-        result["details"].to_csv(
-            reports_dir
-            / f"{name.lower().replace(' ', '_')}_evaluation.csv",
-            index=False,
+        filtered_filename = (
+            f"{name.lower().replace(' ', '_')}_filtered_evaluation.csv"
         )
 
-        # Oracle-filtered evaluation, if requested
-        if filtered:
-            filtered_result = evaluate_retriever(
-                f"{name} (Filtered)",
-                retriever,
-                test_df,
-                use_metadata_filter=True,
-            )
-
-            evaluation_results.append(
-                {
-                    "retriever": filtered_result["retriever"],
-                    "recall_at_5": filtered_result["recall_at_5"],
-                    "mrr": filtered_result["mrr"],
-                }
-            )
-
-            filtered_filename = (
-                f"{name.lower().replace(' ', '_')}_filtered_evaluation.csv"
-            )
-
-            filtered_result["details"].to_csv(
-                reports_dir / filtered_filename,
-                index=False,
-            )
-
-    finally:
-        close_retriever(retriever)
+        filtered_result["details"].to_csv(
+            reports_dir / filtered_filename,
+            index=False,
+        )
 
 
 def main():

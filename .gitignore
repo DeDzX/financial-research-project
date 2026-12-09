@@ -35,3 +35,7 @@ AI_Financial_Research_Risk_Intelligence_Roadmap.pdf
 page21.png
 2021ESG_page*.png
 
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
